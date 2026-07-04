@@ -1,0 +1,57 @@
+! ============================================================
+! DMVPN Fase 2 IKEv1 — R1 HUB | Matricula: 20231310
+! ============================================================
+enable
+configure terminal
+hostname R1-Hub
+no ip domain-lookup
+
+interface ethernet0/0
+ description LAN-Hub
+ ip address 172.20.31.1 255.255.255.0
+ no shutdown
+
+interface ethernet0/1
+ description WAN-hacia-ISP
+ ip address 20.23.13.1 255.255.255.252
+ no shutdown
+
+ip route 0.0.0.0 0.0.0.0 20.23.13.2
+
+crypto isakmp policy 10
+ encr aes 256
+ hash sha256
+ authentication pre-share
+ group 14
+ lifetime 86400
+
+crypto isakmp key C1sc0VPN123! address 0.0.0.0 0.0.0.0
+
+crypto ipsec transform-set TS_DMVPN esp-aes 256 esp-sha256-hmac
+ mode transport
+
+crypto ipsec profile DMVPN_PROFILE
+ set transform-set TS_DMVPN
+
+interface tunnel0
+ description DMVPN-Fase2-Hub
+ ip address 10.0.0.1 255.255.255.0
+ no ip redirects
+ ip nhrp authentication DMVPN_AUTH
+ ip nhrp network-id 1
+ ip nhrp map multicast dynamic
+ tunnel source ethernet0/1
+ tunnel mode gre multipoint
+ tunnel key 1
+ tunnel protection ipsec profile DMVPN_PROFILE
+ no ip split-horizon eigrp 1
+ no ip next-hop-self eigrp 1
+ no shutdown
+
+router eigrp 1
+ network 172.20.31.0 0.0.0.255
+ network 10.0.0.0 0.0.0.255
+ no auto-summary
+
+end
+write memory

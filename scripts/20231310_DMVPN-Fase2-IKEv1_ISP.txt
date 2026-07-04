@@ -1,0 +1,16 @@
+! DMVPN Fase2 IKEv1 — ISP | Matricula: 20231310
+enable
+configure terminal
+hostname ISP
+no ip domain-lookup
+interface ethernet0/1
+ ip address 20.23.13.2 255.255.255.252
+ no shutdown
+interface ethernet0/0
+ ip address 20.23.10.1 255.255.255.252
+ no shutdown
+interface ethernet0/2
+ ip address 20.23.14.1 255.255.255.252
+ no shutdown
+end
+write memory
